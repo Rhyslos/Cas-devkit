@@ -1,18 +1,18 @@
-# The Veer App Kit: design
+# The Cas Devkit: design
 
-A first design, written in December 2026 and brought up to Veer 0.32. **Nothing here is decided** until it's in [DECISIONS.md](DECISIONS.md); the questions still to answer are in [OPEN.md](OPEN.md).
+A first design, written in December 2026 and brought up to Cas 0.36. (Cas was called Veer until 0.35; version numbers before that are Veer's.) **Nothing here is decided** until it's in [DECISIONS.md](DECISIONS.md); the questions still to answer are in [OPEN.md](OPEN.md).
 
-## What the Kit is
+## What the devkit is
 
-The App Kit is a library that lets a Veer program open windows, show screens, draw, and play sound. It's brought in with `import`, as Veer's decision 116 sets out. Veer itself gains no app features.
+The devkit is a library that lets a Cas program open windows, show screens, draw, and play sound. It's brought in with `import`, as Cas's decision 116 sets out. Cas itself gains no app features.
 
-**What it's for:** desktop apps on Windows, such as tools, editors, players, launchers and small utilities. Mac and Linux are left for later (decision 4), so the Kit is kept easy to move: Rust pieces that run on all three, file paths written with `/`, shortcuts named by meaning (`Ctrl+S` becomes `Cmd+S` on a Mac), and Windows-only extras such as tray icons kept apart.
+**What it's for:** desktop apps on Windows, such as tools, editors, players, launchers and small utilities. Mac and Linux are left for later (decision 4), so the devkit is kept easy to move: Rust pieces that run on all three, file paths written with `/`, shortcuts named by meaning (`Ctrl+S` becomes `Cmd+S` on a Mac), and Windows-only extras such as tray icons kept apart.
 
-**The ground rules it follows**, taken from Veer's own:
+**The ground rules it follows**, taken from Cas's own:
 
-- **Built from Veer's own ideas.** Screens are assemblies, buttons are modules, looks are styles, and clicks are events you `link`. Someone who knows Veer for games already knows most of the Kit.
-- **No new keywords.** Everything the Kit adds is a module, a state, a data block or an event. It's a host's library, as Veer's rulebook section 18 sets out for any host.
-- **Mistakes in plain words.** The Kit's own messages follow Veer's decision 117: what went wrong, the line, and how to write it right.
+- **Built from Cas's own ideas.** Screens are assemblies, buttons are modules, looks are styles, and clicks are events you `link`. Someone who knows Cas for games already knows most of the devkit.
+- **No new keywords.** Everything the devkit adds is a module, a state, a data block or an event. It's a host's library, as Cas's rulebook section 18 sets out for any host.
+- **Mistakes in plain words.** The devkit's own messages follow Cas's decision 117: what went wrong, the line, and how to write it right.
 - **Versatile by building on it.** Every ready-made part is built on one module, `Part`. Your own parts build on it with `like`, and a `Canvas` draws anything the ready-made parts can't.
 
 **What it is not:** a game engine, or a way to make websites (decision 19): websites are better made with JavaScript and the web's own tools. Web apps and phone apps come later from the devkit itself (see the roadmap).
@@ -21,12 +21,12 @@ The App Kit is a library that lets a Veer program open windows, show screens, dr
 
 ```mermaid
 flowchart TB
-    app["Your app (main.vr)<br/>screens, sounds and logic, written in Veer"]
-    kit["Veer App Kit (libraries/veer-kit)<br/>parts, styles, sound and more, in plain Veer<br/>imported as &quot;veer-kit&quot;"]
+    app["Your app (main.cas)<br/>screens, sounds and logic, written in Cas"]
+    kit["Cas Devkit (libraries/cas-devkit)<br/>parts, styles, sound and more, in plain Cas<br/>imported as &quot;cas-devkit&quot;"]
     native["The host's own small library, &quot;app&quot;<br/>windows, drawing, sound and dialogs, filled in by the host"]
-    host["Host (Rust)<br/>runs the Luau that Veer becomes<br/>windows, text and drawing: egui on wgpu<br/>layout: Taffy (CSS Flexbox and Grid)<br/>sound: kira; dialogs: rfd"]
+    host["Host (Rust)<br/>runs the Luau that Cas becomes<br/>windows, text and drawing: egui on wgpu<br/>layout: Taffy (CSS Flexbox and Grid)<br/>sound: kira; dialogs: rfd"]
     os["Windows: screen, speakers, files"]
-    engine["Veer Game Engine<br/>games use the same host pieces"]
+    engine["Cascade Engine<br/>games use the same host pieces"]
     app -- import --> kit
     kit -- import --> native
     native -- "methods filled in by the host" --> host
@@ -34,15 +34,15 @@ flowchart TB
     engine -.-> host
 ```
 
-An app only ever talks to the App Kit. The Kit is ordinary Veer, and only it talks to the host's small library underneath (decision 15). So the host can be swapped later without any app changing.
+An app only ever talks to the devkit. The devkit is ordinary Cas, and only it talks to the host's small library underneath (decision 15). So the host can be swapped later without any app changing.
 
 ## A first app
 
-A tiny music player shows the whole Kit at once: a window, a screen of parts, a file dialog and sound. It's written to Veer 0.32: fields straight in the module (0.28), `init { }` for setting up parts, and a state's option without its name where Veer knows the state (`state: Paused;`, 0.27).
+A tiny music player shows the whole devkit at once: a window, a screen of parts, a file dialog and sound. It's written to Cas 0.36: fields straight in the module (0.28), `init { }` for setting up parts, and a state's option without its name where Cas knows the state (`state: Paused;`, 0.27).
 
 ```
--- main.vr
-import Window, Column, Row, Label, Button, Slider, Sound, Dialogs from "veer-kit";
+-- main.cas
+import Window, Column, Row, Label, Button, Slider, Sound, Dialogs from "cas-devkit";
 
 state Mode = [Empty, Playing, Paused];
 
@@ -63,7 +63,7 @@ assembly Player like Column {
     Label title;
     Controls controls;
     Sound song: nothing;
-    state: Mode.Empty;        -- the full name here: it tells Veer which state the player has
+    state: Mode.Empty;        -- the full name here: it tells Cas which state the player has
 
     init {
         title.text: "Pick a song";
@@ -112,7 +112,7 @@ main.show(new Player);
 end
 ```
 
-**How it reads:** each screen is an assembly, and its parts are made along with it. Clicks reach methods through `link`, as doors reach alarms in Veer's rulebook. The player's own state decides what the Play button does, and `check` makes sure every state is handled.
+**How it reads:** each screen is an assembly, and its parts are made along with it. Clicks reach methods through `link`, as doors reach alarms in Cas's rulebook. The player's own state decides what the Play button does, and `check` makes sure every state is handled.
 
 **When it ends:** the file runs top to bottom, then the app keeps going while any window is open. Closing the last window ends it.
 
@@ -133,20 +133,20 @@ link App.Waking: refreshList;        -- the app came back to the front
 | `title`, `size`, `at`, `minSize`, `resizable`, `icon` | fields, read and changed like any other |
 | `show(part)` | puts a screen in the window, replacing the one before |
 | `close()`, `focus()`, `stayOpen()` | close it, bring it to the front, refuse a close in progress |
-| a state: `WindowState = [Normal, Minimised, Maximised, Fullscreen]` | read from anywhere; changed through `maximise()`, `fullscreen()` and the like, as Veer asks |
+| a state: `WindowState = [Normal, Minimised, Maximised, Fullscreen]` | read from anywhere; changed through `maximise()`, `fullscreen()` and the like, as Cas asks |
 | events `Closing()`, `Closed()`, `Resized(Vector2 size)`, `FilesDropped(Array(string) paths)` | linked like any event |
 
-**The app's life** is a state on `App`: `[Starting, Running, Closing]`. `enter` and `exit` on it give an app one place for start-up and clean-up. Veer's own `quit;` ends the app, asking first (decision 11): each window gets `Closing`, so unsaved work can be saved or the quit refused with `stayOpen()`. Then the Kit runs `exit Running` and closes every window.
+**The app's life** is a state on `App`: `[Starting, Running, Closing]`. `enter` and `exit` on it give an app one place for start-up and clean-up. Cas's own `quit;` ends the app, asking first (decision 11): each window gets `Closing`, so unsaved work can be saved or the quit refused with `stayOpen()`. Then the devkit runs `exit Running` and closes every window.
 
-**Frames.** Veer already has a frame loop, and a program ends when nothing is left to happen. For an app, an open window counts as something happening, so the app runs until its last window closes or `quit;` runs. Games redraw every frame; apps shouldn't, or a laptop's battery drains while a window sits still. So the Kit redraws only when something changes: a field, a tween, a timer. **`update` blocks pause too** (decision 10): they run only while a tween, timer or `redraw()` is waiting, or every frame with `App.alwaysUpdate: true`.
+**Frames.** Cas already has a frame loop, and a program ends when nothing is left to happen. For an app, an open window counts as something happening, so the app runs until its last window closes or `quit;` runs. Games redraw every frame; apps shouldn't, or a laptop's battery drains while a window sits still. So the devkit redraws only when something changes: a field, a tween, a timer. **`update` blocks pause too** (decision 10): they run only while a tween, timer or `redraw()` is waiting, or every frame with `App.alwaysUpdate: true`.
 
-**Problems while running** follow Veer's decision 129: without `strict;`, a problem stops only the method or event that hit it, and the app carries on. That suits apps well: a broken button shouldn't close a document with unsaved work.
+**Problems while running** follow Cas's decision 129: without `strict;`, a problem stops only the method or event that hit it, and the app carries on. That suits apps well: a broken button shouldn't close a document with unsaved work.
 
 **Several windows** are just several `new Window`s. A dialog of your own is a small window with `modal: true`, which blocks its parent until closed.
 
 ## UI: screens built from parts
 
-Every piece of a screen is a **part**: a module built on `Part`. A part keeps itself on screen; you change its fields and the Kit redraws. Nothing has to be redrawn by hand.
+Every piece of a screen is a **part**: a module built on `Part`. A part keeps itself on screen; you change its fields and the devkit redraws. Nothing has to be redrawn by hand.
 
 **The ready-made parts:**
 
@@ -169,7 +169,7 @@ Every part also has `visible`, `enabled`, `tip` (the hover text) and `size`, and
 
 **Layout** comes from three containers: `Column` stacks its parts top to bottom, `Row` side by side, and `Stack` on top of one another. Parts appear in the order they're written in the `has`. A part's `grow: 1` lets it take the space left over. That covers most app screens without placing anything by numbers.
 
-**Screens that change while running**, like a list of files, add parts with `add` and take them away with `destroy`, as anywhere in Veer:
+**Screens that change while running**, like a list of files, add parts with `add` and take them away with `destroy`, as anywhere in Cas:
 
 ```
 link newNote.Pressed: addNote;
@@ -181,9 +181,9 @@ method addNote() {
 
 **Looks** come from styles, described in the next section.
 
-**Your own parts** build on `Part` or on a ready-made one: `module ColourPicker like Part { … }`. That's how the Kit stays versatile without growing: whatever it lacks, an app or another library can add.
+**Your own parts** build on `Part` or on a ready-made one: `module ColourPicker like Part { … }`. That's how the devkit stays versatile without growing: whatever it lacks, an app or another library can add.
 
-**Veer's newer module tools fit parts well** (0.17 to 0.25):
+**Cas's newer module tools fit parts well** (0.17 to 0.25):
 
 - **`private`** keeps a part's insides to itself, so an app can't break a `List` by changing its scroll position from outside.
 - **`base.paint()`** lets your own part draw what the part it's built on draws, then add to it.
@@ -212,7 +212,7 @@ saveButton.style: [card, primary];      -- later ones win, as in CSS
 ```
 
 - **Only what you name changes;** everything else keeps its default.
-- **A style is shared, like a CSS class.** Change `card` once and every part using it updates, since modules are shared and data is copied (Veer's rulebook section 13).
+- **A style is shared, like a CSS class.** Change `card` once and every part using it updates, since modules are shared and data is copied (Cas's rulebook section 13).
 - **A list of styles combines them** in order, as Tailwind's `class="p-4 rounded bg-blue-500"` does. Later styles win where they name the same thing.
 
 **What a style can set,** the same ground CSS covers:
@@ -225,11 +225,11 @@ saveButton.style: [card, primary];      -- later ones win, as in CSS
 | Colour | `background` (a colour or a gradient), `text`, `opacity` |
 | Edges | `border`, `borderColour`, `corners`, `shadow` |
 | Text | `font`, `textSize`, `weight`, `lineHeight`, `textAlign` |
-| Movement | `transition` and `ease`: seconds to slide between looks, and how (`Ease.Out`), using Veer's own tweens |
+| Movement | `transition` and `ease`: seconds to slide between looks, and how (`Ease.Out`), using Cas's own tweens |
 
-**Ready-made scales,** like Tailwind's, so an app's spacing and colours stay consistent: `Space.s1` to `Space.s16`, `Colours.blue50` to `Colours.blue900` (and every other colour), `Text.small` to `Text.huge`, `Corners.small` to `Corners.round`. **A theme** changes what those scales hold, so swapping a theme with `App.theme: Themes.Dark;` changes every part that uses them. The Kit comes with a light and a dark theme that follow Windows' own setting.
+**Ready-made scales,** like Tailwind's, so an app's spacing and colours stay consistent: `Space.s1` to `Space.s16`, `Colours.blue50` to `Colours.blue900` (and every other colour), `Text.small` to `Text.huge`, `Corners.small` to `Corners.round`. **A theme** changes what those scales hold, so swapping a theme with `App.theme: Themes.Dark;` changes every part that uses them. The devkit comes with a light and a dark theme that follow Windows' own setting.
 
-**Colours** are Veer's own `Colour`, which since 0.26 can be mixed and changed: `Colours.blue500.withAlpha(0.5)`, `a.lerp(b, 0.3)`, and `Colour.fromHSV(210, 0.8, 0.9)`, so a theme can work out its shades instead of listing each one.
+**Colours** are Cas's own `Colour`, which since 0.26 can be mixed and changed: `Colours.blue500.withAlpha(0.5)`, `a.lerp(b, 0.3)`, and `Colour.fromHSV(210, 0.8, 0.9)`, so a theme can work out its shades instead of listing each one.
 
 **States,** like CSS's `:hover`: a part's `hover`, `pressed`, `focus` and `disabled` each take a style, which changes only what it names.
 
@@ -243,7 +243,7 @@ saveButton.disabled: new Style { opacity: 0.5 };
 **Style sheets** are a `Sheet`, usually in a file of their own:
 
 ```
--- styles.vr
+-- styles.cas
 export state Tag = [Danger, Primary, Quiet];
 
 export Sheet app: new Sheet;
@@ -281,11 +281,11 @@ module Card like Part {
 | `flex-col`, `gap-2` | `Column`, `Gap.s2` |
 | `w-full` | `Width.full` |
 
-**Checked before running.** Tailwind's short codes (`"p-4 bg-blue-500"`) are text, so Veer couldn't check them before the app runs: a misspelt code would only fail while running. Names such as `Space.s4` are a little longer, but they're checked before running, and Ledger can suggest them as you type.
+**Checked before running.** Tailwind's short codes (`"p-4 bg-blue-500"`) are text, so Cas couldn't check them before the app runs: a misspelt code would only fail while running. Names such as `Space.s4` are a little longer, but they're checked before running, and Ledger can suggest them as you type.
 
 ## Drawing: the Canvas
 
-A `Canvas` is a part you draw on yourself, for charts, editors, colour wheels, or anything the ready-made parts can't do. It uses Veer's own `Vector2` and `Colour` types, so nothing new has to be learnt.
+A `Canvas` is a part you draw on yourself, for charts, editors, colour wheels, or anything the ready-made parts can't do. It uses Cas's own `Vector2` and `Colour` types, so nothing new has to be learnt.
 
 ```
 module Clock like Canvas {
@@ -302,7 +302,7 @@ module Clock like Canvas {
 }
 ```
 
-Veer says a call names all its values or none, so drawing calls with options name every value. That rule stays (decision 20): it's longer, but a call always reads the same way.
+Cas says a call names all its values or none, so drawing calls with options name every value. That rule stays (decision 20): it's longer, but a call always reads the same way.
 
 | Canvas tool | Draws |
 | --- | --- |
@@ -319,10 +319,10 @@ Veer says a call names all its values or none, so drawing calls with options nam
 
 ## Text editing: the Editor part
 
-An `Editor` is a ready-made part for serious text: code, long documents, logs. `TextBox` stays for short typing. An editor is hard to build well on a `Canvas`, so it belongs in the Kit.
+An `Editor` is a ready-made part for serious text: code, long documents, logs. `TextBox` stays for short typing. An editor is hard to build well on a `Canvas`, so it belongs in the devkit.
 
 ```
-Editor code: new Editor { lineNumbers: true, wrap: false, language: "veer" };
+Editor code: new Editor { lineNumbers: true, wrap: false, language: "cas" };
 code.text: await Files.read(path);
 
 Shortcut findKey: new Shortcut { keys: "Ctrl+F" };
@@ -339,13 +339,13 @@ A `link` goes to a module's event, so a shortcut is a small module of its own (`
 | `find()`, `replace()` | the find-and-replace bar, ready-made |
 | `goTo(line)`, `insert(text)` | jump to a line; type text at the cursor |
 | `lineNumbers`, `wrap`, `readOnly`, `font`, `tabSize` | fields for how it looks and behaves |
-| `language` | colours code by its kind: Veer first, more added as libraries |
+| `language` | colours code by its kind: Cas first, more added as libraries |
 | `marks` | an `Array` of underlines and notes on lines, for errors and warnings |
 | events `Changed()`, `CursorMoved(int line, int column)`, `Saved()` | linked like any event |
 
 **Big files stay fast:** the editor only draws the lines on screen, so a file of a million lines opens as quickly as a short one.
 
-**Colouring code and marks come in the first version** (decision 13), with the rest of the Editor. Colouring comes from a language description, a data block listing its words, comments and text. A new language is a library that supplies one. With `marks`, an editor could show `veer check --json` mistakes as you type, which is the start of an editor for Veer written in Veer.
+**Colouring code and marks come in the first version** (decision 13), with the rest of the Editor. Colouring comes from a language description, a data block listing its words, comments and text. A new language is a library that supplies one. With `marks`, an editor could show `cas check --json` mistakes as you type, which is the start of an editor for Cas written in Cas.
 
 ## Audio
 
@@ -369,7 +369,7 @@ link song.Finished: playNext;
 | a state: `[Stopped, Playing, Paused]` | read from anywhere |
 | events `Finished()`, `Failed(string message)` | linked like any event |
 
-**Channels** group sounds so one slider controls many: `state Channel = [Music, Effects, Voice]`. `Audio.volume[Channel.Music]: 0.5;` sets one group, and `Audio.volume[Channel.Music]` reads it, keyed by a state's option as in Veer's rulebook section 10. `Audio.muted: true;` silences everything.
+**Channels** group sounds so one slider controls many: `state Channel = [Music, Effects, Voice]`. `Audio.volume[Channel.Music]: 0.5;` sets one group, and `Audio.volume[Channel.Music]` reads it, keyed by a state's option as in Cas's rulebook section 10. `Audio.muted: true;` silences everything.
 
 **Formats:** WAV, OGG and MP3 to start with, and FLAC if the library underneath gives it for free.
 
@@ -377,12 +377,12 @@ link song.Finished: playNext;
 
 ## Networking
 
-**Networking comes from the engine** (decision 21). The engine builds networking as a library, and the devkit gets a copy of it when it's done, so games and apps network the same way. What follows is the devkit's earlier sketch, kept as a wish list to compare against the engine's library; the engine's version replaces it. Cas is also building a way to send values as JSON, which fits the plan below for data blocks crossing the network.
+**Networking comes from the engine** (decision 21). The engine builds networking as a library, and the devkit gets a copy of it when it's done, so games and apps network the same way. What follows is the devkit's earlier sketch, kept as a wish list to compare against the engine's library; the engine's version replaces it. Cas has `Json` since 0.36: `Json.read` reads text straight into a data block, giving `nothing` with a warning when it doesn't fit, as `Save.read` does. That's what the plan below needs for data blocks crossing the network.
 
 **Asking a server, and getting an answer** (the web's usual way, called HTTP):
 
 ```
-import Web from "veer-kit";
+import Web from "cas-devkit";
 
 data Weather {
     float temperature;
@@ -394,7 +394,7 @@ string page: await Web.get("https://example.com");
 await Web.post("https://example.com/scores", score);
 ```
 
-- **Data blocks cross the network** as they cross into saves: an answer that doesn't fit the data block gives `nothing`, never half a value (as Veer's rulebook section 15 does for saves).
+- **Data blocks cross the network** as they cross into saves: an answer that doesn't fit the data block gives `nothing`, never half a value (as Cas's rulebook section 15 does for saves).
 - **Downloads** report progress through an event, for a progress bar: `Download d: Web.download(url, path); link d.Progress: bar.setValue;`.
 - **Problems** (no internet, a server error, a time limit) stop with a plain message, which `try` can catch.
 - **Safe by default:** only `https://` addresses work unless a program asks for plain ones by name.
@@ -407,15 +407,15 @@ link chat.Received: showMessage;
 chat.write("Hello!");
 ```
 
-A connection has a state, `[Connecting, Open, Closed]`, and the events `Received(string text)` and `Lost(string reason)`. Its method is `write`, not `send`, because `send` is already a Veer word for events.
+A connection has a state, `[Connecting, Open, Closed]`, and the events `Received(string text)` and `Lost(string reason)`. Its method is `write`, not `send`, because `send` is already a Cas word for events.
 
-**Not here:** fast-action multiplayer for games, where every millisecond counts, needs a different kind of connection (UDP). That belongs to the engine, not the App Kit.
+**Not here:** fast-action multiplayer for games, where every millisecond counts, needs a different kind of connection (UDP). That belongs to the engine, not the devkit.
 
 **Underneath:** the engine already includes ureq for HTTP. A library such as tungstenite would add the lasting connections.
 
 ## Everything else apps need
 
-Beyond drawing and sound, most Windows apps need the pieces below. Each is a ready-made module in the Kit. Anything that waits on the person or the computer is `async`, so the app never freezes while it waits.
+Beyond drawing and sound, most Windows apps need the pieces below. Each is a ready-made module in the devkit. Anything that waits on the person or the computer is `async`, so the app never freezes while it waits.
 
 | Need | Module | Example | When |
 | --- | --- | --- | --- |
@@ -423,13 +423,13 @@ Beyond drawing and sound, most Windows apps need the pieces below. Each is a rea
 | Open, save and folder dialogs | `Dialogs` | `string path: await Dialogs.saveFile("notes.txt");` | first version |
 | Message boxes | `Dialogs` | `bool sure: await Dialogs.ask("Delete this note?");` | first version |
 | Keyboard shortcuts | `Shortcut` | `Shortcut saveKey: new Shortcut { keys: "Ctrl+S" }; link saveKey.Pressed: save;` | first version |
-| Settings kept between runs | `Save` | already in Veer (rulebook section 15) | first version |
+| Settings kept between runs | `Save` | already in Cas (rulebook section 15) | first version |
 | Copy and paste | `Clipboard` | `Clipboard.text: note.text;` | first version |
 | Opening a link or a file in its own app | `System` | `System.open("https://example.com");` | first version |
 | Text in other languages, and right-to-left | built into `Label` and `TextBox` | nothing to write | first version |
 | Screen readers and keyboard-only use | built into every part | nothing to write | first version |
 | Sharp text on high-resolution screens | built in | nothing to write | first version |
-| Making an installable `.exe` | the `veer` command | `veer build --app main.vr` | first version |
+| Making an installable `.exe` | the `cas` command | `cas build --app main.cas` | first version |
 | Notifications | `Notify` | `Notify.show("Download finished");` | later |
 | Fetching from the internet (see *Networking*) | `Web` | `string page: await Web.get(url);` | later |
 | A tray icon | `Tray` | `Tray.icon: "icon.png";` | later |
@@ -440,15 +440,15 @@ Beyond drawing and sound, most Windows apps need the pieces below. Each is a rea
 
 ## The layer underneath
 
-**Decided 9 December (decision 7): option E below, the engine's own pieces for windows and drawing, with Taffy for CSS's own layout, and every part drawn by the Kit itself,** so styling can be as versatile as CSS. Luau can't open a window, draw or play a sound by itself. So the Kit needs a small Rust program around Luau, a *host*, that does those things when the Kit asks.
+**Decided 9 December (decision 7): option E below, the engine's own pieces for windows and drawing, with Taffy for CSS's own layout, and every part drawn by the devkit itself,** so styling can be as versatile as CSS. Luau can't open a window, draw or play a sound by itself. So the devkit needs a small Rust program around Luau, a *host*, that does those things when the devkit asks.
 
-**How the App Kit reaches the host: in two layers** (decision 15).
+**How the devkit reaches the host: in two layers** (decision 15).
 
-- **The Kit itself is a library,** as Veer 0.25 sets out: a folder, `libraries/veer-kit/`, with its own `main.vr`, kept in each app's project and imported by name, `import Button, Window from "veer-kit";`. It's plain Veer that anyone can read: every part, style, sound and dialog the app uses.
-- **The host gives only a small library underneath,** `"app"`, as Veer's rulebook section 18 allows for any host (the engine's is `"game"`). Its methods are filled in by the host's own Rust: open a window, draw a shape, play a sound, show a file dialog. Only the Kit imports it; apps never do.
+- **The devkit itself is a library,** as Cas 0.25 sets out: a folder, `libraries/cas-devkit/`, with its own `main.cas`, kept in each app's project and imported by name, `import Button, Window from "cas-devkit";`. It's plain Cas that anyone can read: every part, style, sound and dialog the app uses.
+- **The host gives only a small library underneath,** `"app"`, as Cas's rulebook section 18 allows for any host (the engine's is `"game"`). Its methods are filled in by the host's own Rust: open a window, draw a shape, play a sound, show a file dialog. Only the devkit imports it; apps never do.
 
 ```
--- the host's library, "app": small and plain, used only by the Kit
+-- the host's library, "app": small and plain, used only by the devkit
 export single module Native {
     method int openWindow(string title, Vector2 size) {
         return 0;          -- stands in outside the host; the host fills in the real one
@@ -461,7 +461,7 @@ export single module Native {
 ```
 
 ```
--- libraries/veer-kit/main.vr: the Kit, in plain Veer
+-- libraries/cas-devkit/main.cas: the devkit, in plain Cas
 import Native from "app";
 
 export module Window {
@@ -475,9 +475,9 @@ export module Window {
 }
 ```
 
-The host library's own versions stand in when there's no host, so `veer check` and `veer test` still work on an app. One-of-a-kind modules such as `App`, `Dialogs`, `Files`, `Clipboard` and `Audio` are written `single module`, as Veer 0.17 asks.
+The host library's own versions stand in when there's no host, so `cas check` and `cas test` still work on an app. One-of-a-kind modules such as `App`, `Dialogs`, `Files`, `Clipboard` and `Audio` are written `single module`, as Cas 0.17 asks.
 
-**Most of the host already exists.** Veer can be run from Rust a frame at a time, with the host's library and fields (`translate_hosted`, `V.hosted`), as the engine does. The App Kit's host is that, plus a window loop and the Rust versions of `"app"`'s methods.
+**Most of the host already exists.** Cas can be run from Rust a frame at a time, with the host's library and fields (`translate_hosted`, `V.hosted`), as the engine does. The devkit's host is that, plus a window loop and the Rust versions of `"app"`'s methods.
 
 **The choices for the host:**
 
@@ -485,23 +485,23 @@ The host library's own versions stand in when there's no host, so `veer check` a
 | --- | --- | --- |
 | A. The engine's stack: eframe and egui on wgpu, rfd for dialogs | Already in the engine, so one layer for both. Many ready-made controls, screen-reader support through AccessKit, and redraws only when something changes. | egui has a look of its own, and deep restyling is limited. It redraws a whole window at a time rather than single parts. |
 | B. Our own drawing on wgpu, with separate libraries for windows, text and screen readers | Full control of every pixel and the look. | Months of work before the first button, and screen readers and other languages are hard to get right. |
-| C. A web view inside a window (as Tauri does) | Web pages can do anything on screen. | Two worlds to bridge, a heavy program, and a step towards web development inside the app kit. |
+| C. A web view inside a window (as Tauri does) | Web pages can do anything on screen. | Two worlds to bridge, a heavy program, and a step towards web development inside the devkit. |
 | D. Windows' own controls | Looks exactly like Windows. | Windows only, and an old, awkward base to build on. |
-| **E. The engine's pieces, Taffy for layout, and parts drawn by the Kit** (chosen) | Taffy is a Rust library that lays things out exactly as CSS's Flexbox and Grid do. egui still gives windows, text and screen-reader support, and its drawing tools draw corners, borders and shadows. Every look CSS can make, the Kit can make. | More work than plain egui: every part's drawing and behaviour is the Kit's own. |
+| **E. The engine's pieces, Taffy for layout, and parts drawn by the devkit** (chosen) | Taffy is a Rust library that lays things out exactly as CSS's Flexbox and Grid do. egui still gives windows, text and screen-reader support, and its drawing tools draw corners, borders and shadows. Every look CSS can make, the devkit can make. | More work than plain egui: every part's drawing and behaviour is the devkit's own. |
 
-Option A would get apps running soonest, but egui has a fixed look of its own, and restyling it can't reach CSS's freedom. Option E keeps A's shared pieces and adds that freedom, without putting a web browser inside every app as C would. The Kit's Veer side (parts, styles, events) doesn't depend on egui, so the drawing could still move to option B later without any app having to change.
+Option A would get apps running soonest, but egui has a fixed look of its own, and restyling it can't reach CSS's freedom. Option E keeps A's shared pieces and adds that freedom, without putting a web browser inside every app as C would. The devkit's Cas side (parts, styles, events) doesn't depend on egui, so the drawing could still move to option B later without any app having to change.
 
 **Sound uses kira** (decision 14), a Rust sound library built for games, with mixing groups and smooth fades that suit the channels above. Sound isn't in the engine yet; using kira there too would let both share one library.
 
-Sources: the engine's Cargo.toml and README, read 2 December 2026 ([Veer Game Engine](https://github.com/Rhyslos/Veer-Game-Engine)); Veer's rulebook, DECISIONS.md and CHANGELOG.md at 0.18 ([Veer](https://github.com/Rhyslos/Veer)).
+Sources: the engine's Cargo.toml and README, read 2 December 2026 ([Cascade Engine](https://github.com/Rhyslos/Cas-Game-Engine)); Cas's rulebook, DECISIONS.md and CHANGELOG.md at 0.18 ([Cas](https://github.com/Rhyslos/Cas)).
 
 ## What's still needed
 
-**Nothing more in the language.** Veer 0.32 has the whole rulebook, the project lead's 2 December answers (`init`, `quit;`, `strict;`) and a way to run inside a host (section 18). The App Kit needs only its own pieces:
+**Nothing more in the language.** Cas 0.36 has the whole rulebook, the project lead's 2 December answers (`init`, `quit;`, `strict;`) and a way to run inside a host (section 18). The devkit needs only its own pieces:
 
-1. **The App Kit's library,** `libraries/veer-kit/`: the modules in this document, written in Veer.
+1. **The devkit's library,** `libraries/cas-devkit/`: the modules in this document, written in Cas.
 2. **The host's small library,** `"app"`: the few methods the host fills in, with stand-ins.
-3. **The host program in Rust:** a window loop around Veer's frame-by-frame runner, filling in the library's methods for windows, drawing, sound and dialogs.
-4. **A way to give an app to people:** `veer build --app`, packing the host, the library and the app into one `.exe`.
+3. **The host program in Rust:** a window loop around Cas's frame-by-frame runner, filling in the library's methods for windows, drawing, sound and dialogs.
+4. **A way to give an app to people:** `cas build --app`, packing the host, the library and the app into one `.exe`.
 
-These are built here, in this repo, using Veer as a Rust library, as the engine does.
+These are built here, in this repo, using Cas as a Rust library, as the engine does.

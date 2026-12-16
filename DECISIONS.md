@@ -2,7 +2,9 @@
 
 Every decision about the App Kit, newest last. Each says what was decided and why. A decision that changes an earlier one says which.
 
-Decisions about the language itself live in [Veer's own DECISIONS.md](https://github.com/Rhyslos/Veer/blob/main/DECISIONS.md); this file holds only the Kit's.
+**Old names:** the language was called Veer until its 0.35, and this devkit was the Veer App Kit until decision 22. Decisions before 22 keep the names they were written under: there, Veer means Cas, `veer-kit` means `cas-devkit`, `veer` the `cas` command, `.vr` files `.cas` files, and Veer Game Engine means Cascade Engine.
+
+Decisions about the language itself live in [Cas's own DECISIONS.md](https://github.com/Rhyslos/Cas/blob/main/DECISIONS.md); this file holds only the Kit's.
 
 | # | Date | Decision | Why |
 | --- | --- | --- | --- |
@@ -27,3 +29,4 @@ Decisions about the language itself live in [Veer's own DECISIONS.md](https://gi
 | 19 | 2026-12-16 | **No websites from Cas:** websites are made with JavaScript and the web's own tools. Undoes decision 17. Servers for Cas games (leaderboards, online saves, multiplayer), sharing data blocks and rules with the game, are an idea for Cas and the engine rather than this devkit. | The project lead's choice, on reviewing the early decisions: people who make websites already have JavaScript and its tools, and Cas would add little there. Game servers are where Cas could offer something rare: the same `Score` on both sides, checked before running. |
 | 20 | 2026-12-16 | **Calls keep Cas's rule: name all their values or none.** The devkit no longer asks Cas to allow plain values first and named ones after. Undoes decision 9. | The project lead's choice, on reviewing the early decisions: the devkit's calls are a little longer, and Cas's rule stays as it is. |
 | 21 | 2026-12-16 | **Networking is built as a library in the engine, and the devkit gets a copy of it** when it's done, so games and apps network the same way. Changes decision 12: the devkit doesn't build its own. | The project lead's decision. One networking library for both means a game, its server and an app can share the same code; Cas itself has no networking, and is building a way to send values as JSON. |
+| 22 | 2026-12-16 | **The rename is applied:** the devkit is the Cas Devkit, imported as `"cas-devkit"`, for the language Cas (called Veer until its 0.35) and Cascade Engine (called Veer Game Engine). Its files, examples and the repository's page use the new names: `.cas` files, the `cas` command. Older decisions keep their old names, with a note at the top of this file. Carries out decision 16. | Cas's own rename landed in its 0.35 (Cas's decision 202), so the devkit now takes its names exactly, as decision 16 asked. |
