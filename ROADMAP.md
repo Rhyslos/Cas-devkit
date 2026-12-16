@@ -26,6 +26,5 @@ In no fixed order:
 - **Networking,** in the App Kit: asking servers, downloads, and lasting connections.
 - **Notifications and tray icons.**
 - **Web apps,** with the host built for WebAssembly.
-- **Websites,** as a separate library (decision 17): first a site builder that writes HTML and CSS files, using the devkit's styles; later, Cas in the browser making real HTML for interactive pages.
 - **Mac and Linux** (decision 4).
 - **Mobile apps,** the hardest step: touch, gestures, and app stores.
