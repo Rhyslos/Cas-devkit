@@ -11,10 +11,12 @@ Questions the App Kit's design still needs answered, each with Claude's recommen
 
 ## Still to decide
 
-| # | Question | Recommendation |
-| --- | --- | --- |
-| 1 | **Is networking still part of the devkit** (decision 12), or its own library that apps and games share? Under review: the project lead is checking what Cas already has. As of Veer 0.34, Cas's rulebook, changelog and open questions have no networking at all (no servers, internet or connections). | Decide once the check is done. If games are to get servers (decision 19's idea), one shared library would let a game and its server use the same code. |
+Nothing right now. New questions are added here as building raises them.
 
 ## Waiting on Cas
 
 - **The rename** (decision 16): Veer is becoming Cas, and its repo is already called Cas, but its rulebook still says Veer (0.34). Once Cas's own rename lands, the devkit takes its new names exactly (the command, the file ending, the words), and becomes the Cas Devkit, imported as `"cas-devkit"`.
+
+## Waiting on the engine
+
+- **Networking** (decision 21): the engine is building networking as a library. The devkit gets a copy when it's done.

@@ -23,7 +23,7 @@ The order the App Kit is built in, one version per step, as Veer does it. Each v
 
 In no fixed order:
 
-- **Networking,** in the App Kit: asking servers, downloads, and lasting connections.
+- **Networking,** copied from the engine's networking library once it's done (decision 21), so games and apps network the same way.
 - **Notifications and tray icons.**
 - **Web apps,** with the host built for WebAssembly.
 - **Mac and Linux** (decision 4).
