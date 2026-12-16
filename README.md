@@ -5,7 +5,7 @@ The Veer App Kit lets programs written in [Veer](https://github.com/Rhyslos/Veer
 Veer itself stays small and made for games. Apps get what they need from this library on the side, brought in with `import`, so the language never grows to fit them.
 
 ```
-import Window, Label from "app";
+import Window, Label from "veer-kit";
 
 Window main: new Window { title: "Hello", size: [320, 120] };
 main.show(new Label { text: "Hello from Veer" });
