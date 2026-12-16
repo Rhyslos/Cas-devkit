@@ -22,17 +22,19 @@ The App Kit is a library that lets a Veer program open windows, show screens, dr
 ```mermaid
 flowchart TB
     app["Your app (main.vr)<br/>screens, sounds and logic, written in Veer"]
-    kit["Veer App Kit<br/>the host's library, imported as &quot;app&quot;"]
+    kit["Veer App Kit (libraries/veer-kit)<br/>parts, styles, sound and more, in plain Veer<br/>imported as &quot;veer-kit&quot;"]
+    native["The host's own small library, &quot;app&quot;<br/>windows, drawing, sound and dialogs, filled in by the host"]
     host["Host (Rust)<br/>runs the Luau that Veer becomes<br/>windows, text and drawing: egui on wgpu<br/>layout: Taffy (CSS Flexbox and Grid)<br/>sound: kira; dialogs: rfd"]
     os["Windows: screen, speakers, files"]
     engine["Veer Game Engine<br/>games use the same host pieces"]
     app -- import --> kit
-    kit -- "library methods, filled in by the host" --> host
+    kit -- import --> native
+    native -- "methods filled in by the host" --> host
     host -- system calls --> os
     engine -.-> host
 ```
 
-An app only ever talks to the App Kit. The Kit is ordinary Veer, and only it talks to the host. So the host can be swapped later without any app changing.
+An app only ever talks to the App Kit. The Kit is ordinary Veer, and only it talks to the host's small library underneath (decision 15). So the host can be swapped later without any app changing.
 
 ## A first app
 
@@ -40,7 +42,7 @@ A tiny music player shows the whole Kit at once: a window, a screen of parts, a 
 
 ```
 -- main.vr
-import Window, Column, Row, Label, Button, Slider, Sound, Dialogs from "app";
+import Window, Column, Row, Label, Button, Slider, Sound, Dialogs from "veer-kit";
 
 state Mode = [Empty, Playing, Paused];
 
@@ -327,12 +329,12 @@ link song.Finished: playNext;
 
 ## Networking
 
-**Networking is part of the App Kit** (decision 12), imported from `"app"` like everything else. Games would get their own networking from the engine later. Every call is `async`, so a slow connection never freezes a window.
+**Networking is part of the App Kit** (decision 12), imported from `"veer-kit"` like everything else. Games would get their own networking from the engine later. Every call is `async`, so a slow connection never freezes a window.
 
 **Asking a server, and getting an answer** (the web's usual way, called HTTP):
 
 ```
-import Web from "app";
+import Web from "veer-kit";
 
 data Weather {
     float temperature;
@@ -392,29 +394,42 @@ Beyond drawing and sound, most Windows apps need the pieces below. Each is a rea
 
 **Decided 9 December (decision 7): option E below, the engine's own pieces for windows and drawing, with Taffy for CSS's own layout, and every part drawn by the Kit itself,** so styling can be as versatile as CSS. Luau can't open a window, draw or play a sound by itself. So the Kit needs a small Rust program around Luau, a *host*, that does those things when the Kit asks.
 
-**How the App Kit reaches the host: already built, as Veer's rulebook section 18.** Since Veer 0.11, a host gives Veer a library: an ordinary Veer file, brought in with `import` like any other (the engine's is `"game"`). The host then fills in that library's methods with its own Rust versions. No new words are needed in the language, which section 18 requires.
+**How the App Kit reaches the host: in two layers** (decision 15).
 
-So the App Kit is the host's library, imported as `"app"`:
+- **The Kit itself is a library,** as Veer 0.25 sets out: a folder, `libraries/veer-kit/`, with its own `main.vr`, kept in each app's project and imported by name, `import Button, Window from "veer-kit";`. It's plain Veer that anyone can read: every part, style, sound and dialog the app uses.
+- **The host gives only a small library underneath,** `"app"`, as Veer's rulebook section 18 allows for any host (the engine's is `"game"`). Its methods are filled in by the host's own Rust: open a window, draw a shape, play a sound, show a file dialog. Only the Kit imports it; apps never do.
 
 ```
--- inside the App Kit's library, app.vr
-export module Window {
-    string title: "";
-    Vector2 size: [800, 600];
+-- the host's library, "app": small and plain, used only by the Kit
+export single module Native {
+    method int openWindow(string title, Vector2 size) {
+        return 0;          -- stands in outside the host; the host fills in the real one
+    }
 
-    method open() { }      -- stands in outside the host; the host fills in the real one
-}
-
-export single module Dialogs {
     async method string openFile(Array(string) kinds) {
-        return nothing;    -- the host fills in the real one
+        return nothing;
     }
 }
 ```
 
-The library's own versions stand in when there's no host, so `veer check` and `veer test` still work on an app. One-of-a-kind modules such as `App`, `Dialogs`, `Files`, `Clipboard` and `Audio` are written `single module`, as Veer 0.17 asks.
+```
+-- libraries/veer-kit/main.vr: the Kit, in plain Veer
+import Native from "app";
 
-**Most of the host already exists.** Veer can be run from Rust a frame at a time, with the host's library and fields (`translate_hosted`, `V.hosted`), as the engine does. The App Kit's host is that, plus a window loop and the Rust versions of the library's methods.
+export module Window {
+    string title: "";
+    Vector2 size: [800, 600];
+    private int id: 0;
+
+    init {
+        id: Native.openWindow(title, size);
+    }
+}
+```
+
+The host library's own versions stand in when there's no host, so `veer check` and `veer test` still work on an app. One-of-a-kind modules such as `App`, `Dialogs`, `Files`, `Clipboard` and `Audio` are written `single module`, as Veer 0.17 asks.
+
+**Most of the host already exists.** Veer can be run from Rust a frame at a time, with the host's library and fields (`translate_hosted`, `V.hosted`), as the engine does. The App Kit's host is that, plus a window loop and the Rust versions of `"app"`'s methods.
 
 **The choices for the host:**
 
@@ -436,8 +451,9 @@ Sources: the engine's Cargo.toml and README, read 2 December 2026 ([Veer Game En
 
 **Nothing more in the language.** Veer 0.32 has the whole rulebook, the project lead's 2 December answers (`init`, `quit;`, `strict;`) and a way to run inside a host (section 18). The App Kit needs only its own pieces:
 
-1. **The App Kit's library,** `app.vr`: the modules in this document, written in Veer, with stand-in methods.
-2. **The host program in Rust:** a window loop around Veer's frame-by-frame runner, filling in the library's methods for windows, drawing, sound and dialogs.
-3. **A way to give an app to people:** `veer build --app`, packing the host, the library and the app into one `.exe`.
+1. **The App Kit's library,** `libraries/veer-kit/`: the modules in this document, written in Veer.
+2. **The host's small library,** `"app"`: the few methods the host fills in, with stand-ins.
+3. **The host program in Rust:** a window loop around Veer's frame-by-frame runner, filling in the library's methods for windows, drawing, sound and dialogs.
+4. **A way to give an app to people:** `veer build --app`, packing the host, the library and the app into one `.exe`.
 
 These are built here, in this repo, using Veer as a Rust library, as the engine does.
