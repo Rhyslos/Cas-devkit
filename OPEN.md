@@ -11,4 +11,10 @@ Questions the App Kit's design still needs answered, each with Claude's recommen
 
 ## Still to decide
 
-Nothing right now. New questions are added here as building raises them.
+| # | Question | Recommendation |
+| --- | --- | --- |
+| 1 | **How is the Kit brought in: from the host, or as a library in the project?** Veer 0.25 added libraries copied into a project's `libraries` folder, and its own example is `import Button, Window from "veer-kit";`. Decision 12 has the Kit given by its host, as `"app"`. | Both, split by what each does best. The parts, styles and everything written in Veer go in a library, `"veer-kit"`: plain Veer that people can read, and the same in every app. The host gives only the small layer underneath (windows, drawing, sound, dialogs) as `"app"`, which only the library imports. Apps write `import Button, Window from "veer-kit";`. |
+
+## Waiting on Veer
+
+- **Plain values first, then named ones** (decision 9) hasn't been filed in Veer's own repo yet: this session couldn't get write access to it. Veer 0.32 still says a call names all its values or none.
