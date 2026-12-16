@@ -1,6 +1,6 @@
 # The Veer App Kit: design
 
-A first design, written on 2 and 3 December 2026 to Veer 0.18. **Nothing here is decided** until it's in [DECISIONS.md](DECISIONS.md); the questions still to answer are in [OPEN.md](OPEN.md).
+A first design, written in December 2026 and brought up to Veer 0.32. **Nothing here is decided** until it's in [DECISIONS.md](DECISIONS.md); the questions still to answer are in [OPEN.md](OPEN.md).
 
 ## What the Kit is
 
@@ -36,7 +36,7 @@ An app only ever talks to the App Kit. The Kit is ordinary Veer, and only it tal
 
 ## A first app
 
-A tiny music player shows the whole Kit at once: a window, a screen of parts, a file dialog and sound. It's written to Veer's rulebook and to the choices made while building Veer up to 0.18, including the `init { }` block for setting up parts.
+A tiny music player shows the whole Kit at once: a window, a screen of parts, a file dialog and sound. It's written to Veer 0.32: fields straight in the module (0.28), `init { }` for setting up parts, and a state's option without its name where Veer knows the state (`state: Paused;`, 0.27).
 
 ```
 -- main.vr
@@ -45,11 +45,9 @@ import Window, Column, Row, Label, Button, Slider, Sound, Dialogs from "app";
 state Mode = [Empty, Playing, Paused];
 
 assembly Controls like Row {
-    has {
-        Button open;
-        Button play;
-        Slider volume;
-    }
+    Button open;
+    Button play;
+    Slider volume;
 
     init {
         open.text: "Open…";
@@ -60,12 +58,10 @@ assembly Controls like Row {
 }
 
 assembly Player like Column {
-    has {
-        Label title;
-        Controls controls;
-        Sound song: nothing;
-        state: Mode.Empty;
-    }
+    Label title;
+    Controls controls;
+    Sound song: nothing;
+    state: Mode.Empty;        -- the full name here: it tells Veer which state the player has
 
     init {
         title.text: "Pick a song";
@@ -83,7 +79,7 @@ assembly Player like Column {
         song: new Sound { file: path, volume: controls.volume.value };
         title.text: path;
         controls.play.enabled: true;
-        state: Mode.Paused;
+        state: Paused;
     }
 
     method togglePlay() {
@@ -92,12 +88,12 @@ assembly Player like Column {
             when Playing {
                 song.pause();
                 controls.play.text: "Play";
-                state: Mode.Paused;
+                state: Paused;
             }
             when Paused {
                 song.play();
                 controls.play.text: "Pause";
-                state: Mode.Playing;
+                state: Playing;
             }
         }
     }
@@ -159,9 +155,9 @@ Every piece of a screen is a **part**: a module built on `Part`. A part keeps it
 | `TextBox` | typing a line, or many with `lines: true` | `Changed(string text)`, `Submitted(string text)` |
 | `CheckBox`, `Switch` | yes or no | `Changed(bool on)` |
 | `Slider` | a number between two ends | `Changed(float value)` |
-| `Choice` | one option from a list, or from a state's options | `Changed(key picked)` |
+| `Choice(T)` | one option from a list, or from a state's options: `Choice(Mood) mood: new Choice;` | `Changed(T picked)` |
 | `Picture` | an image file | |
-| `List` | many rows, only the visible ones drawn | `Picked(key row)` |
+| `List(T)` | many rows of any type, only the visible ones drawn: `List(Note) notes: new List;` | `Picked(T row)` |
 | `Tabs` | pages, one shown at a time | `Changed(key page)` |
 | `Canvas` | free drawing (see *Drawing*) | `Drawn()`, plus the pointer events |
 | `Editor` | code and long text (see *Text editing*) | `Changed()`, `CursorMoved(int line, int column)` |
@@ -185,12 +181,13 @@ method addNote() {
 
 **Your own parts** build on `Part` or on a ready-made one: `module ColourPicker like Part { … }`. That's how the Kit stays versatile without growing: whatever it lacks, an app or another library can add.
 
-**Veer's newer module tools fit parts well** (0.17 and 0.18):
+**Veer's newer module tools fit parts well** (0.17 to 0.25):
 
 - **`private`** keeps a part's insides to itself, so an app can't break a `List` by changing its scroll position from outside.
 - **`base.paint()`** lets your own part draw what the part it's built on draws, then add to it.
 - **Abilities** describe what different parts can do alike: `ability Focusable { method focus(); }`, then `module ColourPicker like Part can Focusable`. Keyboard navigation can then move through anything that `can Focusable`, ready-made or your own.
 - **`static`** suits counts and shared settings, such as `Window.count` for how many windows are open.
+- **Modules that take a type** (0.25) let a part hold whatever an app gives it, checked before running: a `List(Note)` gives back `Note`s, never something else.
 
 ## Styling: as versatile as CSS
 
@@ -219,9 +216,11 @@ saveButton.style: [card, primary];      -- later ones win, as in CSS
 | Colour | `background` (a colour or a gradient), `text`, `opacity` |
 | Edges | `border`, `borderColour`, `corners`, `shadow` |
 | Text | `font`, `textSize`, `weight`, `lineHeight`, `textAlign` |
-| Movement | `transition`: seconds to slide between looks, using Veer's own tweens |
+| Movement | `transition` and `ease`: seconds to slide between looks, and how (`Ease.Out`), using Veer's own tweens |
 
 **Ready-made scales,** like Tailwind's, so an app's spacing and colours stay consistent: `Space.s1` to `Space.s16`, `Colours.blue50` to `Colours.blue900` (and every other colour), `Text.small` to `Text.huge`, `Corners.small` to `Corners.round`. **A theme** changes what those scales hold, so swapping a theme with `App.theme: Themes.Dark;` changes every part that uses them. The Kit comes with a light and a dark theme that follow Windows' own setting.
+
+**Colours** are Veer's own `Colour`, which since 0.26 can be mixed and changed: `Colours.blue500.withAlpha(0.5)`, `a.lerp(b, 0.3)`, and `Colour.fromHSV(210, 0.8, 0.9)`, so a theme can work out its shades instead of listing each one.
 
 **States,** like CSS's `:hover`: a part's `hover`, `pressed`, `focus` and `disabled` each take a style, which changes only what it names.
 
@@ -400,10 +399,8 @@ So the App Kit is the host's library, imported as `"app"`:
 ```
 -- inside the App Kit's library, app.vr
 export module Window {
-    has {
-        string title: "";
-        Vector2 size: [800, 600];
-    }
+    string title: "";
+    Vector2 size: [800, 600];
 
     method open() { }      -- stands in outside the host; the host fills in the real one
 }
@@ -437,7 +434,7 @@ Sources: the engine's Cargo.toml and README, read 2 December 2026 ([Veer Game En
 
 ## What's still needed
 
-**Nothing more in the language.** Veer 0.18 has the whole rulebook, the project lead's 2 December answers (`init`, `quit;`, `strict;`) and a way to run inside a host (section 18). The App Kit needs only its own pieces:
+**Nothing more in the language.** Veer 0.32 has the whole rulebook, the project lead's 2 December answers (`init`, `quit;`, `strict;`) and a way to run inside a host (section 18). The App Kit needs only its own pieces:
 
 1. **The App Kit's library,** `app.vr`: the modules in this document, written in Veer, with stand-in methods.
 2. **The host program in Rust:** a window loop around Veer's frame-by-frame runner, filling in the library's methods for windows, drawing, sound and dialogs.
