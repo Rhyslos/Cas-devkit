@@ -15,7 +15,7 @@ The App Kit is a library that lets a Veer program open windows, show screens, dr
 - **Mistakes in plain words.** The Kit's own messages follow Veer's decision 117: what went wrong, the line, and how to write it right.
 - **Versatile by building on it.** Every ready-made part is built on one module, `Part`. Your own parts build on it with `like`, and a `Canvas` draws anything the ready-made parts can't.
 
-**What it is not:** a web toolkit, a game engine, or a way to make phone apps. Web pages and phones could get their own kits later, sharing as much as fits.
+**What it is not:** a game engine, or a way to make websites. Websites get a separate library after the Windows devkit (decision 17): first a site builder that writes HTML and CSS, then Cas in the browser for interactive pages, sharing the devkit's styles. Web apps and phone apps come later from the devkit itself (see the roadmap).
 
 ## How it fits together
 

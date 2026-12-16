@@ -11,9 +11,7 @@ Questions the App Kit's design still needs answered, each with Claude's recommen
 
 ## Still to decide
 
-| # | Question | Recommendation |
-| --- | --- | --- |
-| 1 | **How should Cas make websites?** The devkit draws every part itself (decision 7), which suits apps, but websites need real HTML: text search engines can read, links, and screen readers. Three ways were weighed: (a) a site builder, a Cas program run on your computer that writes plain HTML and CSS files to upload; (b) Cas in the browser through WebAssembly, with a library that makes and changes real HTML; (c) a second translator turning Cas into JavaScript. | (a) first, as a separate library after the Windows devkit (after 0.8). It's the cheapest, the best for search engines, and needs no Cas in the browser; the devkit's styles can become CSS. (b) later, for interactive pages. Not (c): it means keeping a second translator matching the first forever, about the work of building Cas again, and it still needs the same HTML library. |
+Nothing right now. New questions are added here as building raises them.
 
 ## Waiting on Cas
 
