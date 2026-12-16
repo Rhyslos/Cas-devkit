@@ -377,7 +377,7 @@ link song.Finished: playNext;
 
 ## Networking
 
-**Networking is part of the App Kit** (decision 12), imported from `"veer-kit"` like everything else. Games would get their own networking from the engine later. Every call is `async`, so a slow connection never freezes a window.
+**Networking comes from the engine** (decision 21). The engine builds networking as a library, and the devkit gets a copy of it when it's done, so games and apps network the same way. What follows is the devkit's earlier sketch, kept as a wish list to compare against the engine's library; the engine's version replaces it. Cas is also building a way to send values as JSON, which fits the plan below for data blocks crossing the network.
 
 **Asking a server, and getting an answer** (the web's usual way, called HTTP):
 
