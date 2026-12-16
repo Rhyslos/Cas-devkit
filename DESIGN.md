@@ -302,7 +302,7 @@ module Clock like Canvas {
 }
 ```
 
-Veer says a call names all its values or none, so drawing calls with options name every value. The project lead has asked Veer to allow plain values first and named ones after (decision 9): `circle(mid, 80, fill: "#eee")`. Until Veer builds it, drawing calls are written as above.
+Veer says a call names all its values or none, so drawing calls with options name every value. That rule stays (decision 20): it's longer, but a call always reads the same way.
 
 | Canvas tool | Draws |
 | --- | --- |
