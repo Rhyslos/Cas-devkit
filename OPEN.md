@@ -13,6 +13,8 @@ Questions the App Kit's design still needs answered, each with Claude's recommen
 
 Nothing right now. New questions are added here as building raises them.
 
-## Waiting on Veer
+## Waiting on Cas
 
-- **Plain values first, then named ones** (decision 9) hasn't been filed in Veer's own repo yet: this session couldn't get write access to it. Veer 0.32 still says a call names all its values or none.
+- **The rename** (decision 16): Veer is becoming Cas, and its repo is already called Cas, but its rulebook still says Veer (0.34). Once Cas's own rename lands, the devkit takes its new names exactly (the command, the file ending, the words), and becomes the Cas Devkit, imported as `"cas-devkit"`.
+
+- **Plain values first, then named ones** (decision 9) hasn't been filed in Veer's own repo yet: this session couldn't get write access to it. Veer 0.34 still says a call names all its values or none.
