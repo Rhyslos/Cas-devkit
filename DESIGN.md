@@ -193,7 +193,14 @@ method addNote() {
 
 ## Styling: as versatile as CSS
 
-**Decided 9 December** (decisions 6 and 8). The goal, set by the project lead: styling as versatile as CSS and Tailwind, so any look a web page can have, an app can have too.
+**Decided 9 December, changed 16 December** (decisions 6, 8 and 18). The goal, set by the project lead: styling as versatile as CSS and Tailwind, so any look a web page can have, an app can have too.
+
+**Two ways to style, working together** (decision 18), as on the web:
+
+- **Style sheets, like CSS files:** rules that pick parts out, such as every `Button`, or every part tagged `Danger`. They give a whole app its look without naming styles part by part.
+- **Tailwind-like styles inside a module:** short ready-made styles combined on the part itself, `style: [Pad.s4, Round.lg, Bg.white];`, for people who build their UI pieces as modules and style them where they're written.
+
+**A part's own styles win over the sheet's,** as Tailwind and inline styles win over CSS files on the web: the sheet gives the default look, and a module overrides it where it says so. Both are built from the same `Style` module, below.
 
 **A style is a module, `Style`,** not a data block. A data block needs every value written out every time, which would be unbearable for a look with thirty settings. A module keeps a default for everything you don't name, as CSS does:
 
@@ -232,6 +239,47 @@ saveButton.disabled: new Style { opacity: 0.5 };
 ```
 
 **Screen sizes,** like CSS breakpoints: a part's `narrow` and `wide` styles are used when its window is narrower or wider than the app's breakpoint, so one screen can rearrange itself as its window is resized.
+
+**Style sheets** are a `Sheet`, usually in a file of their own:
+
+```
+-- styles.vr
+export state Tag = [Danger, Primary, Quiet];
+
+export Sheet app: new Sheet;
+
+app.every(Button, new Style { padding: Space.s4, corners: 8 });
+app.hover(Button, new Style { background: Colours.blue600 });
+app.tagged(Tag.Danger, new Style { background: Colours.red500, text: Colours.white });
+```
+
+```
+deleteButton.tags: [Tag.Danger];
+```
+
+- **`every(Button, …)`** styles every button, your own parts built on `Button` included, since `like` makes them buttons too.
+- **`hover(Button, …)`**, and `pressed`, `focus` and `disabled` beside it, style every button in that state, as CSS's `:hover` does.
+- **`tagged(Tag.Danger, …)`** styles every part carrying that tag. Tags are the app's own state, so a misspelt tag is caught before running.
+- **Order, as in CSS:** the devkit's own look first, then `every` rules, then `tagged` rules, then the part's own `style`, then its state styles (`hover` and the rest). Where two rules at the same step set the same thing, the later one wins.
+- **Seeing where a value came from:** with two systems, "why is this button blue?" needs an answer. Ledger will show each of a part's values and the rule or style it came from, as a browser's developer tools do.
+
+**Tailwind-like styles** are tiny ready-made `Style`s with short checked names, combined in a list, exactly as Tailwind combines its classes:
+
+```
+module Card like Part {
+    style: [Pad.s4, Round.lg, Bg.white, Shadow.md];
+    hover: [Shadow.lg];
+}
+```
+
+| Tailwind | Cas Devkit |
+| --- | --- |
+| `p-4`, `px-2`, `m-4` | `Pad.s4`, `PadX.s2`, `Margin.s4` |
+| `rounded-lg` | `Round.lg` |
+| `bg-white`, `text-blue-500` | `Bg.white`, `Fg.blue500` |
+| `shadow-md` | `Shadow.md` |
+| `flex-col`, `gap-2` | `Column`, `Gap.s2` |
+| `w-full` | `Width.full` |
 
 **Checked before running.** Tailwind's short codes (`"p-4 bg-blue-500"`) are text, so Veer couldn't check them before the app runs: a misspelt code would only fail while running. Names such as `Space.s4` are a little longer, but they're checked before running, and Ledger can suggest them as you type.
 
